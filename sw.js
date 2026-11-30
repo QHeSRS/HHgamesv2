@@ -1,5 +1,5 @@
 /* HHgames release: update VERSION and manifest hhgames_version together. */
-const VERSION='1.39.7';
+const VERSION='1.40.0';
 const SCOPE=new URL(self.registration.scope);
 const PREFIX='hhgames-release-'+encodeURIComponent(SCOPE.pathname)+'-';
 const CACHE=PREFIX+VERSION;
@@ -8,7 +8,6 @@ const url=p=>new URL(p,SCOPE).href;
 async function fresh(p){const r=await fetch(new Request(url(p),{cache:'no-store',credentials:'same-origin'}));if(!r.ok)throw Error('HTTP '+r.status+' '+p);return r;}
 async function installRelease(){
  const c=await caches.open(CACHE);
- // Validate the two release markers before publishing a complete offline package.
  const manifest=await fresh('./manifest.webmanifest');
  if((await manifest.clone().json()).hhgames_version!==VERSION)throw Error('Manifest version mismatch');
  const page=await fresh('./index.html');
@@ -22,7 +21,6 @@ async function installRelease(){
 self.addEventListener('install',e=>e.waitUntil((async()=>{await installRelease();await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  await self.clients.claim();
- // Keep the active release; clean only superseded caches owned by this scope.
  const c=await caches.open(CACHE);if((await Promise.all(FILES.map(p=>c.match(url(p))))).every(Boolean)){
   for(const k of await caches.keys())if(k.startsWith(PREFIX)&&k!==CACHE)await caches.delete(k);
  }
@@ -39,7 +37,6 @@ async function networkPage(r){
 self.addEventListener('fetch',e=>{
  const r=e.request,u=new URL(r.url);
  if(r.method!=='GET'||u.origin!==SCOPE.origin||!u.href.startsWith(SCOPE.href))return;
- // Release probes must go directly to the network, never the offline cache.
  if(u.pathname===new URL('./manifest.webmanifest',SCOPE).pathname&&u.searchParams.has('hh-check'))return;
  const known=FILES.some(p=>url(p)===u.href);
  if(r.mode==='navigate'&&(u.pathname===SCOPE.pathname||u.pathname===new URL('./index.html',SCOPE).pathname)){
