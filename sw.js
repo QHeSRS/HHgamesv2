@@ -1,5 +1,5 @@
 /* HHgames release: update VERSION and manifest hhgames_version together. */
-const VERSION='1.42.1';
+const VERSION='M0100-2026-12-05';
 const SCOPE=new URL(self.registration.scope);
 const PREFIX='hhgames-release-'+encodeURIComponent(SCOPE.pathname)+'-';
 const CACHE=PREFIX+VERSION;
